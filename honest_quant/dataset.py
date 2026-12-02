@@ -107,11 +107,18 @@ def _question_from_obj(obj: dict) -> Question:
 def load_questions(lines: Iterable[str]) -> list[Question]:
     """Parse questions from an iterable of JSONL strings."""
     out: list[Question] = []
-    for line in lines:
+    seen_ids: set[str] = set()
+    for line_number, line in enumerate(lines, start=1):
         line = line.strip()
         if not line or line.startswith("#"):
             continue
-        out.append(_question_from_obj(json.loads(line)))
+        question = _question_from_obj(json.loads(line))
+        if question.id in seen_ids:
+            raise ValueError(
+                f"duplicate question id {question.id!r} on line {line_number}"
+            )
+        seen_ids.add(question.id)
+        out.append(question)
     return out
 
 

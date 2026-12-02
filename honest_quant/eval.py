@@ -280,7 +280,7 @@ import re
 
 # Matches "Confidence: 85%", "confidence = 0.85", "CONFIDENCE 85", etc.
 _CONF_RE = re.compile(
-    r"confidence[^0-9]*?(?P<num>[0-9]*\.?[0-9]+)\s*(?P<pct>%)?",
+    r"confidence[^0-9]*?(?P<num>[+-]?[0-9]*\.?[0-9]+)\s*(?P<pct>%)?",
     re.IGNORECASE,
 )
 _ANSWER_RE = re.compile(

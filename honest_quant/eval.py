@@ -62,6 +62,8 @@ def _as_arrays(
         raise ValueError("confidences and correct must be 1-D")
     if conf.size == 0:
         raise ValueError("cannot compute calibration metrics on empty input")
+    if not np.all(np.isfinite(conf)):
+        raise ValueError("confidences must be finite")
     if np.any((conf < 0.0) | (conf > 1.0)):
         raise ValueError("confidences must lie in [0, 1]")
     uniq = set(np.unique(corr).tolist())

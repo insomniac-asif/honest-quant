@@ -157,7 +157,17 @@ class OllamaClient:
             try:
                 with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                     body = json.loads(resp.read().decode("utf-8"))
-                return body.get("message", {}).get("content", "")
+                if not isinstance(body, dict):
+                    raise ValueError("invalid ollama response: response must be an object")
+                message = body.get("message")
+                if not isinstance(message, dict):
+                    raise ValueError("invalid ollama response: 'message' must be an object")
+                content = message.get("content")
+                if not isinstance(content, str):
+                    raise ValueError(
+                        "invalid ollama response: 'message.content' must be a string"
+                    )
+                return content
             except (urllib.error.HTTPError, urllib.error.URLError, ConnectionError) as exc:
                 last_exc = exc
                 if attempt < self.retries - 1:

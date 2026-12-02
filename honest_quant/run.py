@@ -275,7 +275,16 @@ def run_family(
 # ---------------------------------------------------------------------------
 
 
+def _positive_int(value: str) -> int:
+    parsed = int(value)
+    if parsed <= 0:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return parsed
+
+
 def _load_question_set(path: str | None, n: int | None) -> list[Question]:
+    if n is not None and n <= 0:
+        raise ValueError("question limit must be a positive integer")
     if path:
         with open(path, "r", encoding="utf-8") as fh:
             questions = load_questions(fh.readlines())
@@ -303,7 +312,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument(
         "--n",
-        type=int,
+        type=_positive_int,
         default=None,
         help="Cap the number of questions (default: use the whole set).",
     )
